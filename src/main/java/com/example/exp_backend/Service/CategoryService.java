@@ -5,7 +5,8 @@
     import org.springframework.beans.factory.annotation.Autowired;
     import org.springframework.stereotype.Service;
 
-    import com.example.exp_backend.Model.CategoryModel;
+import com.example.exp_backend.Exception.ResourceNotFoundException;
+import com.example.exp_backend.Model.CategoryModel;
     import com.example.exp_backend.Repo.CategoryRepo;
 
     @Service 
@@ -30,38 +31,37 @@
         //get category by id-------------------------------------
         public CategoryModel getCategoryById(Long id)
         {
-            return categoryRepo.findById(id).orElse(null);
+            return categoryRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException
+                ("Category not found with id: " + id)
+            );
         }
 
         //update category-------------------------------------------
 
         public CategoryModel updateCategory(Long id, CategoryModel updateCategory)
         {
-            CategoryModel category=categoryRepo.findById(id).orElse(null);
+            CategoryModel category=categoryRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException
+                ("Category not found with id: " + id)
+            );
 
-            if(category!=null)
-            {
                 category.setName(updateCategory.getName());
                 category.setDescription(updateCategory.getDescription());
 
                 return categoryRepo.save(category);
-            }
-
-            return null;
         }
 
         //delete category----------------------------------------------
         public String deleteCategory(Long id)
         {
-            CategoryModel category=categoryRepo.findById(id).orElse(null);
+            CategoryModel category=categoryRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException
+                ("Category not found with id: " + id)
+            );
 
-            if(category!=null)
-            {
-                categoryRepo.deleteById(id);
+            categoryRepo.deleteById(id);
 
-                return "Category deleted Successfully";
-            }
-
-            return "Category not found";
+            return "Category deleted Successfully";
         }
     }

@@ -5,7 +5,8 @@
     import org.springframework.beans.factory.annotation.Autowired;
     import org.springframework.stereotype.Service;
 
-    import com.example.exp_backend.Model.BudgetModel;
+import com.example.exp_backend.Exception.ResourceNotFoundException;
+import com.example.exp_backend.Model.BudgetModel;
 import com.example.exp_backend.Model.UserModel;
 import com.example.exp_backend.Repo.BudgetRepo;
     import com.example.exp_backend.Repo.UserRepo;
@@ -20,24 +21,24 @@ import com.example.exp_backend.Repo.BudgetRepo;
         @Autowired
         private UserRepo userRepo;
 
-
         //add Budget-----
         public BudgetModel addBudget(BudgetModel budget)
         {
-            if(budget.getUser()==null)
+            if(budget.getUser() == null ||
+            budget.getUser().getUserId() == null)
             {
-                return null;
+                throw new IllegalArgumentException("User id is required");
             }
 
-            Long userId=budget.getUser().getUserId();
-            UserModel user=userRepo.findById(userId).orElse(null);
+            Long userId = budget.getUser().getUserId();
 
-            if(user==null)
-            {
-                return null;
-            }   
-            
+            UserModel user = userRepo.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                    "User not found with id: " + userId
+                ));
+
             budget.setUser(user);
+
             return budgetRepo.save(budget);
         }
 
@@ -50,37 +51,38 @@ import com.example.exp_backend.Repo.BudgetRepo;
         // get budget by id-----
         public BudgetModel getBudgetById(Long id)
         {
-            return budgetRepo.findById(id).orElse(null);
+            return budgetRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException
+                ("Budget not found with id: "+ id)
+            );
         }
 
         //update budget----
         public BudgetModel updateBudget(BudgetModel updateBudget, Long id)
         {
-            BudgetModel budget=budgetRepo.findById(id).orElse(null);
+            BudgetModel budget=budgetRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException
+                ("Budget not found with id: "+ id)
+            );
 
-            if(budget!=null)
-            {
                 budget.setName(updateBudget.getName());
                 budget.setAmount(updateBudget.getAmount());
                 budget.setPeriod(updateBudget.getPeriod());
                 budget.setStartDate(updateBudget.getStartDate());
 
                 return budgetRepo.save(budget);
-            }
-            return null;
         }
 
         //delete budget-----
         public String deleteBudget(Long id)
         {
-            BudgetModel budget=budgetRepo.findById(id).orElse(null);
+            BudgetModel budget=budgetRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException
+                ("Budget not found with id: "+ id)
+            );
 
-            if(budget!=null)
-            {
-                budgetRepo.deleteById(id);
-                return "Budget deleted Successfully";
-            }
-            return "Budget not Found";
+            budgetRepo.deleteById(id);
+            return "Budget deleted Successfully";
         }
         
     }
