@@ -3,6 +3,7 @@ package com.example.exp_backend.Service;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.example.exp_backend.Model.UserModel;
@@ -16,9 +17,16 @@ public class UserService
     @Autowired
     private UserRepo userRepo;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     // add user-------------------------
     public UserModel addUser(UserModel newUser)
     {
+        String encodePassword=passwordEncoder.encode(newUser.getPassword());
+
+        newUser.setPassword(encodePassword);
+
         return userRepo.save(newUser);
     }
 
@@ -49,12 +57,15 @@ public class UserService
             ("User not found with id: " + id) 
         );
 
-            existingUser.setName(updateUser.getName());
-            existingUser.setEmail(updateUser.getEmail());
-            existingUser.setPassword(updateUser.getPassword());
-            existingUser.setProfileImg(updateUser.getProfileImg());
+        existingUser.setName(updateUser.getName());
+        existingUser.setEmail(updateUser.getEmail());
 
-            return userRepo.save(existingUser);
+        String encodePassword=passwordEncoder.encode(updateUser.getPassword());
+        existingUser.setPassword(encodePassword);
+            
+        existingUser.setProfileImg(updateUser.getProfileImg());
+
+        return userRepo.save(existingUser);
     }
 
 
