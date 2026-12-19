@@ -23,6 +23,11 @@ public class UserService
     // add user-------------------------
     public UserModel addUser(UserModel newUser)
     {
+        if(newUser.getPassword() == null || newUser.getPassword().isBlank())
+        {
+            throw new IllegalArgumentException("Password is required");
+        }
+
         String encodePassword=passwordEncoder.encode(newUser.getPassword());
 
         newUser.setPassword(encodePassword);
@@ -60,9 +65,12 @@ public class UserService
         existingUser.setName(updateUser.getName());
         existingUser.setEmail(updateUser.getEmail());
 
-        String encodePassword=passwordEncoder.encode(updateUser.getPassword());
-        existingUser.setPassword(encodePassword);
-            
+        if(updateUser.getPassword() != null && !updateUser.getPassword().isBlank())
+        {
+            String encodePassword=passwordEncoder.encode(updateUser.getPassword());
+            existingUser.setPassword(encodePassword);   
+        }
+
         existingUser.setProfileImg(updateUser.getProfileImg());
 
         return userRepo.save(existingUser);

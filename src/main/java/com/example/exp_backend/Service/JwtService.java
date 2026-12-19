@@ -51,11 +51,17 @@ public class JwtService
                 .getPayload()
                 .getSubject();
    }
+    public boolean validateToken(String token, String email)
+    {
+        try
+        {
+            String tokenEmail = extractEmail(token);
 
-   public boolean validateToken(String token, String email)
-   {
-        String tokenEmail = extractEmail(token);
-
-        return tokenEmail.equals(email);
-   }
+            return tokenEmail.equals(email);
+        }
+        catch(Exception e)
+        {
+            return false;
+        }
+    }
 }   

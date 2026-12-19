@@ -25,7 +25,7 @@ public class UserModel
     @Email(message = "Please enter a valid email")
     private String email;
 
-    @NotBlank(message = "Password is required")
+    
     @Size(min = 6, message = "Password must be at least 6 characters")
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
